@@ -4,6 +4,19 @@ WIP
 
 ```mermaid
 graph TB
+    subgraph QEMU
+    QMP
+    query_named_block_nodes("query-named-block-nodes")
+    QMP --> query_named_block_nodes
+    subgraph MigrationState
+      subgraph parameters
+        block_bitmap_mapping
+      end
+      subgraph enabled_capabilities
+        MIGRATION_CAPABILITY_DIRTY_BITMAPS
+      end
+    end
+  end
   subgraph libvirt
     direction TB
 
@@ -39,17 +52,5 @@ graph TB
     qemuMigrationParamsToJSON --> params["virJSONValue params"] --> qemuMigrationParamsApply
     qemuMigrationParamsApply("qemuMigrationParamsApply()")
   end
-  query_named_block_nodes("query-named-block-nodes")
-  subgraph QEMU
-    QMP
-    QMP --> query_named_block_nodes
-    subgraph MigrationState
-      subgraph parameters
-        block_bitmap_mapping
-      end
-      subgraph enabled_capabilities
-        MIGRATION_CAPABILITY_DIRTY_BITMAPS
-      end
-    end
-  end
+
 ```
