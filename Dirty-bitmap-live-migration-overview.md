@@ -9,18 +9,22 @@ graph TB
 
     blockDirtyBitmaps["qemuMigrationCookie.blockDirtyBitmaps"]
     subgraph qemuMigrationParams
-      blockDirtyBitmapMapping
+      blockDirtyBitmapMapping["virJSONValue blockDirtyBitmapMapping"]
       subgraph caps
         QEMU_MIGRATION_CAP_BLOCK_DIRTY_BITMAPS
       end
     end
 
-    blockDirtyBitmaps --> qemuMigrationCookieBlockDirtyBitmapsToParams("qemuMigrationCookieBlockDirtyBitmapsToParams()")
+    virDomainObj --> qemuMigrationSrcBeginPhaseBlockDirtyBitmaps
+    qemuMigrationSrcBeginPhaseBlockDirtyBitmaps("qemuMigrationSrcBeginPhaseBlockDirtyBitmaps()")
+    qemuMigrationSrcBeginPhaseBlockDirtyBitmaps --> blockDirtyBitmaps --> qemuMigrationCookieBlockDirtyBitmapsToParams
+    qemuMigrationCookieBlockDirtyBitmapsToParams("qemuMigrationCookieBlockDirtyBitmapsToParams()")
     qemuMigrationCookieBlockDirtyBitmapsToParams --> mapping["virJSONValue mapping"] --> qemuMigrationParamsSetBlockDirtyBitmapMapping
     qemuMigrationParamsSetBlockDirtyBitmapMapping("qemuMigrationParamsSetBlockDirtyBitmapMapping()")
     qemuMigrationParamsSetBlockDirtyBitmapMapping --> blockDirtyBitmapMapping
     qemuMigrationParamsSetBlockDirtyBitmapMapping --> QEMU_MIGRATION_CAP_BLOCK_DIRTY_BITMAPS
     blockDirtyBitmapMapping --> qemuMigrationParamsToJSON("qemuMigrationParamsToJSON()")
+    qemuMigrationParamsToJSON --> params["virJSONValue params"] --> qemuMigrationParamsApply
     qemuMigrationParamsApply("qemuMigrationParamsApply()")
   end
   subgraph QEMU
