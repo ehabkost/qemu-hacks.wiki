@@ -16,6 +16,8 @@ graph TB
     end
 
     virDomainObj --> qemuMigrationSrcBeginPhaseBlockDirtyBitmaps
+    qemuBlockGetNamedNodeData("qemuBlockGetNamedNodeData()")
+    qemuBlockGetNamedNodeData --> blockNamedNodeData["GHashTable blockNamedNodeData"] --> qemuMigrationSrcBeginPhaseBlockDirtyBitmaps
     qemuMigrationSrcBeginPhaseBlockDirtyBitmaps("qemuMigrationSrcBeginPhaseBlockDirtyBitmaps()")
     qemuMigrationSrcBeginPhaseBlockDirtyBitmaps --> blockDirtyBitmaps --> qemuMigrationCookieBlockDirtyBitmapsToParams
     qemuMigrationCookieBlockDirtyBitmapsToParams("qemuMigrationCookieBlockDirtyBitmapsToParams()")
