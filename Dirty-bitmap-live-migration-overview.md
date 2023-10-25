@@ -15,9 +15,19 @@ graph TB
       end
     end
 
+    subgraph virDomainObj
+      disks
+    end
     virDomainObj --> qemuMigrationSrcBeginPhaseBlockDirtyBitmaps
     qemuBlockGetNamedNodeData("qemuBlockGetNamedNodeData()")
-    qemuBlockGetNamedNodeData --> blockNamedNodeData["GHashTable blockNamedNodeData"] --> qemuMigrationSrcBeginPhaseBlockDirtyBitmaps
+    query_named_block_nodes --> qemuMonitorJSONQueryNamedBlockNodes("qemuMonitorJSONQueryNamedBlockNodes()") --> qemuMonitorJSONBlockGetNamedNodeData("qemuMonitorJSONBlockGetNamedNodeData()") --> nodes["virJSONValue nodes"] --> qemuMonitorJSONBlockGetNamedNodeDataJSON("qemuMonitorJSONBlockGetNamedNodeDataJSON()") --> qemuMonitorBlockGetNamedNodeData --> qemuBlockGetNamedNodeData
+
+    subgraph blockNamedNodeData["GHashTable blockNamedNodeData"]
+      subgraph qemuBlockNamedNodeData
+        bitmaps
+      end
+    end
+    qemuBlockGetNamedNodeData --> blockNamedNodeData --> qemuMigrationSrcBeginPhaseBlockDirtyBitmaps
     qemuMigrationSrcBeginPhaseBlockDirtyBitmaps("qemuMigrationSrcBeginPhaseBlockDirtyBitmaps()")
     qemuMigrationSrcBeginPhaseBlockDirtyBitmaps --> blockDirtyBitmaps --> qemuMigrationCookieBlockDirtyBitmapsToParams
     qemuMigrationCookieBlockDirtyBitmapsToParams("qemuMigrationCookieBlockDirtyBitmapsToParams()")
@@ -29,7 +39,10 @@ graph TB
     qemuMigrationParamsToJSON --> params["virJSONValue params"] --> qemuMigrationParamsApply
     qemuMigrationParamsApply("qemuMigrationParamsApply()")
   end
+  query_named_block_nodes("query-named-block-nodes")
   subgraph QEMU
+    QMP
+    QMP --> query_named_block_nodes
     subgraph MigrationState
       subgraph parameters
         block_bitmap_mapping
