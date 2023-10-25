@@ -5,9 +5,12 @@ WIP
 ```mermaid
 graph TB
     subgraph QEMU
-    QMP
-    query_named_block_nodes("query-named-block-nodes")
-    QMP --> query_named_block_nodes
+    subgraph QMP
+      query_named_block_nodes("query-named-block-nodes")
+      migrate_set_parameters("migrate-set-parameters")
+      migrate_set_capabilities("migrate-set-capabilities")
+      query_migrate_capabilities("query-migrate-capabilities")
+    end
     subgraph MigrationState
       subgraph parameters
         block_bitmap_mapping
@@ -16,6 +19,8 @@ graph TB
         MIGRATION_CAPABILITY_DIRTY_BITMAPS
       end
     end
+    migrate_set_parameters --> parameters
+    migrate_set_capabilities --> enabled_capabilities
   end
   subgraph libvirt
     direction TB
@@ -49,8 +54,24 @@ graph TB
     qemuMigrationParamsSetBlockDirtyBitmapMapping --> blockDirtyBitmapMapping
     qemuMigrationParamsSetBlockDirtyBitmapMapping --> QEMU_MIGRATION_CAP_BLOCK_DIRTY_BITMAPS
     blockDirtyBitmapMapping --> qemuMigrationParamsToJSON("qemuMigrationParamsToJSON()")
-    qemuMigrationParamsToJSON --> params["virJSONValue params"] --> qemuMigrationParamsApply
-    qemuMigrationParamsApply("qemuMigrationParamsApply()")
+    qemuMigrationParamsToJSON --> params["virJSONValue params"] --> qemuMonitorSetMigrationParams
+    qemuMonitorSetMigrationParams("qemuMonitorSetMigrationParams()") --> qemuMonitorJSONSetMigrationParams("qemuMonitorJSONSetMigrationParams()") --> migrate_set_parameters
+    subgraph qemuMigrationParamsApply
+      qemuMigrationParamsApply_caps["virJSONValue caps"]
+    end
+    subgraph qemuDomainObjPrivate
+      migrationCaps
+    end
+    
+    query_migrate_capabilities --> qemuMonitorJSONGetMigrationCapabilities
+    qemuMonitorJSONGetMigrationCapabilities("qemuMonitorJSONGetMigrationCapabilities()") --> qemuMonitorGetMigrationCapabilities
+    qemuMonitorGetMigrationCapabilities("qemuMonitorGetMigrationCapabilities()") --> qemuMigrationCapsCheck
+    qemuMigrationCapsCheck("qemuMigrationCapsCheck()") --> migrationCaps
+    qemuMigrationCapsToJSON("qemuMigrationCapsToJSON()")
+    migrationCaps --> qemuMigrationCapsToJSON
+    caps --> qemuMigrationCapsToJSON
+    qemuMigrationCapsToJSON --> qemuMigrationParamsApply_caps
+    qemuMigrationParamsApply_caps --> qemuMonitorSetMigrationCapabilities("qemuMonitorSetMigrationCapabilities()") --> qemuMonitorJSONSetMigrationCapabilities("qemuMonitorJSONSetMigrationCapabilities()") --> migrate_set_capabilities
   end
 
 ```
